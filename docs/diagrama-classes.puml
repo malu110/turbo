@@ -1,0 +1,166 @@
+@startuml Loja de Turbos - Diagrama de Classes
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #EEF2FF
+    BorderColor #4F46E5
+    HeaderBackgroundColor #4F46E5
+    HeaderFontColor White
+}
+
+enum TipoTurbo {
+    TURBINA_CONVENCIONAL
+    TURBO_COMPRESSOR
+    SUPERCHARGER
+    TWIN_TURBO
+    ELECTRIC_TURBO
+}
+
+enum StatusProduto {
+    ATIVO
+    INATIVO
+    DESCONTINUADO
+}
+
+enum TipoFornecedor {
+    NACIONAL
+    IMPORTADO
+}
+
+abstract class Pessoa {
+    - Long id
+    - String nome
+    - String email
+    - String telefone
+    - String cpfCnpj
+    + getNome() : String
+    + setNome(nome: String)
+    + getEmail() : String
+    + setEmail(email: String)
+    + getTelefone() : String
+    + setTelefone(telefone: String)
+    + getCpfCnpj() : String
+    + setCpfCnpj(cpfCnpj: String)
+}
+
+class Fornecedor {
+    - Long id
+    - String razaoSocial
+    - TipoFornecedor tipoFornecedor
+    - String website
+    - List<Produto> produtos
+    + getRazaoSocial() : String
+    + setRazaoSocial(razaoSocial: String)
+    + getTipoFornecedor() : TipoFornecedor
+    + setTipoFornecedor(tipo: TipoFornecedor)
+    + getProdutos() : List<Produto>
+}
+
+class Cliente {
+    - Long id
+    - String endereco
+    - LocalDate dataCadastro
+    + getEndereco() : String
+    + setEndereco(endereco: String)
+    + getDataCadastro() : LocalDate
+}
+
+class Categoria {
+    - Long id
+    - String nome
+    - String descricao
+    - List<Produto> produtos
+    + getNome() : String
+    + setNome(nome: String)
+    + getDescricao() : String
+    + setDescricao(descricao: String)
+}
+
+class Produto {
+    - Long id
+    - String nome
+    - String descricao
+    - String codigoFabricante
+    - BigDecimal preco
+    - Integer estoque
+    - TipoTurbo tipoTurbo
+    - StatusProduto status
+    - Categoria categoria
+    - Fornecedor fornecedor
+    - EspecificacaoTecnica especificacaoTecnica
+    - List<CompatibilidadeVeiculo> compatibilidades
+    + getNome() : String
+    + setNome(nome: String)
+    + getPreco() : BigDecimal
+    + setPreco(preco: BigDecimal)
+    + getEstoque() : Integer
+    + setEstoque(estoque: Integer)
+    + isDisponivel() : boolean
+    + adicionarEstoque(quantidade: Integer)
+    + removerEstoque(quantidade: Integer)
+}
+
+class EspecificacaoTecnica {
+    - Long id
+    - Double pressaoMaxima
+    - Double fluxoAr
+    - Double potenciaMaxima
+    - String material
+    - Double peso
+    - String diametroCompressor
+    - Produto produto
+    + getPressaoMaxima() : Double
+    + setPressaoMaxima(pressao: Double)
+    + getFluxoAr() : Double
+    + setFluxoAr(fluxo: Double)
+    + getPotenciaMaxima() : Double
+    + setPotenciaMaxima(potencia: Double)
+}
+
+class Veiculo {
+    - Long id
+    - String marca
+    - String modelo
+    - Integer anoInicio
+    - Integer anoFim
+    - String motor
+    - List<CompatibilidadeVeiculo> compatibilidades
+    + getMarca() : String
+    + setMarca(marca: String)
+    + getModelo() : String
+    + setModelo(modelo: String)
+    + getAnoInicio() : Integer
+    + getAnoFim() : Integer
+}
+
+class CompatibilidadeVeiculo {
+    - Long id
+    - Produto produto
+    - Veiculo veiculo
+    - String observacao
+    + getProduto() : Produto
+    + getVeiculo() : Veiculo
+    + getObservacao() : String
+    + setObservacao(obs: String)
+}
+
+Pessoa <|-- Fornecedor : extends
+Pessoa <|-- Cliente : extends
+
+Produto "1" *-- "1" EspecificacaoTecnica : composição\n(1:1)
+
+Categoria "1" o-- "0..*" Produto : agregação\n(1:N)
+
+Fornecedor "1" -- "0..*" Produto : fornece\n(1:N)
+
+Produto "0..*" -- "0..*" Veiculo : compatível\n(N:N)
+CompatibilidadeVeiculo .. Produto
+CompatibilidadeVeiculo .. Veiculo
+
+Produto --> TipoTurbo
+Produto --> StatusProduto
+Fornecedor --> TipoFornecedor
+
+@enduml
